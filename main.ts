@@ -38,11 +38,31 @@ const caps: DossierCaps = {
   game_max_bytes: 50331648,
   game_path_max_bytes: 1000,
 };
+// Tideledger hand-in notes, kept beside the caps so a local run states plainly
+// what is being entered: one estuary day, 06:00 to 18:30, three spots and
+// eight species, scored by the catch ledger rather than by a raw fish count.
+const tideledger = {
+  title: 'Tideledger',
+  dayWindow: '06:00-18:30',
+  spots: ['Reed Shallows', 'Channel Drop', 'Old Pier Posts'],
+  speciesCount: 8,
+  expectedShots: ['1-cover.jpg', '2-bite.jpg', '3-shop.jpg', '4-landed.jpg'],
+};
+for (const shot of tideledger.expectedShots) {
+  if (!existsSync(join(out, 'screenshots', shot))) {
+    throw new Error(`Tideledger hand-in is missing its ${shot} screenshot`);
+  }
+}
+const tideledgerLine =
+  `${tideledger.title}: ${tideledger.dayWindow} across ${tideledger.spots.join(', ')}; ` +
+  `${tideledger.speciesCount} species, ${tideledger.expectedShots.length} screenshots checked.`;
+
 try {
   writeFileSync(
     join(out, 'dossier.json'),
     buildDossier(out, caps),
   );
+  console.log(tideledgerLine);
 } catch (err) {
   if (!(err instanceof DossierError)) throw err;
   // buildDossier stops at its first refusal; print every one, each path with the cap it is over, and exit 1. The
